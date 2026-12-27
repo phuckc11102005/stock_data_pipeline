@@ -67,10 +67,10 @@ services:
     restart: unless-stopped
 
   # ─────────────────────────────────────────────
-  # 2. PostgreSQL 15 (Gold Layer & Airflow Backend)
+  # 2. PostgreSQL 15 + pgvector (Gold Layer, Vector Store & Airflow Backend)
   # ─────────────────────────────────────────────
   postgres:
-    image: postgres:15-alpine
+    image: pgvector/pgvector:pg15
     container_name: stock-postgres
     ports:
       - "5432:5432"
@@ -161,11 +161,17 @@ services:
       - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-minioadmin}
       - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-minioadmin}
       - MINIO_SECURE=false
+      - AI_API_URL=http://api:8000
+      - LLM_PROVIDER=${LLM_PROVIDER:-gemini}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
     volumes:
       - ./dashboard:/app/dashboard
       - ./config:/app/config
       - ./alerting:/app/alerting
       - ./realtime:/app/realtime
+      - ./ai:/app/ai
     networks:
       - stock_network
     healthcheck:
@@ -179,6 +185,50 @@ services:
       postgres:
         condition: service_healthy
       minio:
+        condition: service_healthy
+
+  # ─────────────────────────────────────────────
+  # 4b. FastAPI AI Research Assistant Backend (RAG + LangGraph Agent)
+  # ─────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: stock-pipeline-dashboard:latest
+    container_name: stock-ai-api
+    command: ["python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    environment:
+      - TZ=${TZ:-Asia/Ho_Chi_Minh}
+      - POSTGRES_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-stock_pipeline}
+      - LLM_PROVIDER=${LLM_PROVIDER:-gemini}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      - GEMINI_EMBEDDING_MODEL=${GEMINI_EMBEDDING_MODEL:-models/gemini-embedding-001}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
+      - OPENAI_EMBEDDING_MODEL=${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.1}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+    volumes:
+      - ./ai:/app/ai
+      - ./api:/app/api
+      - ./config:/app/config
+      - ./data:/app/data
+    networks:
+      - stock_network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+    depends_on:
+      postgres:
         condition: service_healthy
 
   # ─────────────────────────────────────────────

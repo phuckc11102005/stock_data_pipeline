@@ -29,6 +29,14 @@ Hệ thống thu thập, xử lý, phân tích kỹ thuật và cảnh báo tự
 - **Tab 2 — Cảnh báo & Biến động phiên trước:** Bảng toàn bộ watchlist gắn cờ Trần/Sàn + 10 cảnh báo gần nhất có bộ lọc.
 - **Tab 3 — So sánh hiệu suất:** So sánh `% return` chuẩn hoá về `0%` nhiều mã HOSE kèm benchmark `VNINDEX`.
 - **Tab 4 — Live Intraday HOSE:** Theo dõi trạng thái phiên HOSE theo giờ VN và luồng cảnh báo giao dịch bất thường trong phiên.
+- **Tab 5 — AI Research Assistant:** Hỏi đáp ngôn ngữ tự nhiên với LangGraph AI Agent, xem rõ danh sách tool đã gọi, nguồn trích dẫn RAG và tải lên tài liệu PDF/Markdown vào `pgvector`.
+
+### 4. Tầng AI Research Assistant v2.0 (`ai/`, `api/`, `evals/`)
+- **Hybrid RAG trên PostgreSQL + `pgvector` (`ai/rag/`):** Hỗ trợ nạp báo cáo tài chính/doanh nghiệp (`.pdf`, `.md`, `.txt`), chunking chồng lấp có metadata (`symbol`, `period`, `page`), tạo embedding (Gemini API / OpenAI / local fallback) và tìm kiếm lai (Cosine Vector Search HNSW + Keyword Reranking) kèm trích dẫn `[SYMBOL | source, trang/chunk]`.
+- **LangGraph AI Agent & Tool Calling (`ai/agent/`, `ai/tools/`):** Stateful workflow kết hợp **Read-only SQL Tools** (`get_stock_technicals`, `screen_hose_signals`, `get_intraday_anomalies`) và **RAG Tool** (`search_financial_documents`) để phân tích đa chiều kỹ thuật + cơ bản, có fallback an toàn khi không có API key.
+- **Model Context Protocol Server (`ai/mcp_server.py`):** Expose chuẩn 4 công cụ tra cứu dữ liệu HOSE & RAG qua `FastMCP` (`python -m ai.mcp_server`) để tích hợp với mọi MCP client.
+- **FastAPI RESTful Backend (`api/`):** Cung cấp `POST /api/v1/chat`, `POST /api/v1/documents/ingest`, `POST /api/v1/documents/upload`, `GET /api/v1/documents`, `GET /api/v1/stocks/{symbol}/ai-brief` và Swagger UI tại `/docs`.
+- **AI Evaluation Suite (`evals/`):** Bộ kiểm thử 15 câu hỏi chuẩn HOSE (SQL lookup, RAG QA, Multi-tool) đo tự động **Tool Selection Accuracy**, **Keyword Grounding**, **RAG Citation Compliance** và **Latency (p50/p95)**.
 
 ---
 
@@ -55,10 +63,23 @@ docker compose --profile realtime up -d
 python -m alerting.run_morning_briefing --dry-run
 python -m realtime.hose_monitor --once --dry-run
 python scripts/benchmark.py
+
+# Nạp bộ tài liệu doanh nghiệp mẫu (FPT, VCB, HPG) vào pgvector
+python -m ai.rag.ingest --dir data/sample_docs
+
+# Chạy FastAPI AI Backend cục bộ
+uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+
+# Chạy MCP Server (stdio)
+python -m ai.mcp_server
+
+# Chạy bộ đánh giá chất lượng AI Agent & RAG (offline dry-run hoặc live)
+python -m evals.evaluator --offline
 ```
 
 **Địa chỉ các dịch vụ:**
 - **Streamlit Dashboard:** http://localhost:8501
+- **FastAPI AI Backend (Swagger UI):** http://localhost:8000/docs
 - **Airflow Web UI:** http://localhost:8080 (`admin` / `admin`)
 - **MinIO Console:** http://localhost:9001 (`minioadmin` / `minioadmin`)
 

@@ -6,6 +6,7 @@ import streamlit as st
 
 from alerting.templates import format_pct, format_price, format_volume
 from config.symbols import load_symbols_config
+from dashboard.ai_tab import render_ai_research_tab
 from dashboard.charts import build_comparison_chart, build_technical_chart
 from dashboard.data_loader import (
     TIMEFRAME_DAYS,
@@ -182,12 +183,13 @@ def main() -> None:
     st.markdown("---")
 
     # ─── Main Tabs ───────────────────────────────────────────
-    tab_chart, tab_alerts, tab_compare, tab_live = st.tabs(
+    tab_chart, tab_alerts, tab_compare, tab_live, tab_ai = st.tabs(
         [
             "📈 Biểu đồ kỹ thuật HOSE",
             "🔔 Cảnh báo & Biến động phiên trước",
             "⚖️ So sánh hiệu suất (% Return)",
             "⚡ Live Intraday HOSE",
+            "🤖 AI Research Assistant",
         ]
     )
 
@@ -426,6 +428,10 @@ def main() -> None:
                 "`docker compose --profile realtime up -d` hoặc "
                 "`python -m realtime.hose_monitor --once --dry-run`."
             )
+
+    # Tab 5: AI Research Assistant (FastAPI + LangGraph + pgvector RAG)
+    with tab_ai:
+        render_ai_research_tab(selected_symbol=selected_symbol)
 
 
 if __name__ == "__main__":

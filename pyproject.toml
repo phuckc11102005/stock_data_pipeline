@@ -52,7 +52,7 @@ exclude = [
 ]
 
 [tool.ruff.isort]
-known-first-party = ["ingestion", "processing", "alerting", "config", "orchestration", "dashboard", "realtime"]
+known-first-party = ["ingestion", "processing", "alerting", "config", "orchestration", "dashboard", "realtime", "ai", "api", "evals"]
 
 # ─── Black ───────────────────────────────────────────────────
 [tool.black]

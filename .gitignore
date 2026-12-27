@@ -43,7 +43,9 @@ desktop.ini
 logs/
 
 # ─── Data / Artifacts ────────────────────────
-data/
+data/*
+!data/sample_docs/
+!data/sample_docs/*.md
 *.parquet
 *.duckdb
 fixtures/

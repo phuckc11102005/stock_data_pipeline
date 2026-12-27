@@ -97,3 +97,48 @@ CREATE INDEX IF NOT EXISTS idx_intraday_alerts_detected_at
 
 CREATE INDEX IF NOT EXISTS idx_intraday_alerts_symbol_type
     ON intraday_alerts (symbol, alert_type, detected_at DESC);
+
+-- ─────────────────────────────────────────────────────────────
+-- AI Layer (v2.0): pgvector RAG Store & Agent Chat History
+-- ─────────────────────────────────────────────────────────────
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- 5. Bảng lưu document chunks + vector embeddings (pgvector RAG)
+CREATE TABLE IF NOT EXISTS document_chunks (
+    id BIGSERIAL PRIMARY KEY,
+    doc_id VARCHAR(128) NOT NULL,
+    symbol VARCHAR(20),
+    title VARCHAR(255) NOT NULL,
+    source VARCHAR(255) NOT NULL,
+    period VARCHAR(32),
+    chunk_index INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+    embedding vector(768) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_document_chunks_doc_idx UNIQUE (doc_id, chunk_index)
+);
+
+CREATE INDEX IF NOT EXISTS idx_document_chunks_symbol
+    ON document_chunks (symbol);
+
+CREATE INDEX IF NOT EXISTS idx_document_chunks_doc_id
+    ON document_chunks (doc_id);
+
+CREATE INDEX IF NOT EXISTS idx_document_chunks_embedding_hnsw
+    ON document_chunks USING hnsw (embedding vector_cosine_ops);
+
+-- 6. Bảng lưu lịch sử hội thoại AI Agent & audit tool calls
+CREATE TABLE IF NOT EXISTS chat_history (
+    id BIGSERIAL PRIMARY KEY,
+    session_id VARCHAR(64) NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK (role IN ('user', 'assistant', 'system')),
+    content TEXT NOT NULL,
+    tool_calls JSONB NOT NULL DEFAULT '[]'::jsonb,
+    citations JSONB NOT NULL DEFAULT '[]'::jsonb,
+    latency_ms DOUBLE PRECISION,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_chat_history_session_ts
+    ON chat_history (session_id, created_at ASC);

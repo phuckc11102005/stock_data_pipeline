@@ -1,0 +1,122 @@
+[
+  {
+    "id": "sql_01",
+    "category": "sql_lookup",
+    "question": "Cho tôi chỉ số kỹ thuật RSI và MACD mới nhất của mã FPT",
+    "expected_tools": ["get_stock_technicals"],
+    "expected_keywords": ["FPT", "RSI"],
+    "require_citation": false
+  },
+  {
+    "id": "sql_02",
+    "category": "sql_lookup",
+    "question": "Phân tích kỹ thuật giá đóng cửa và SMA20 của VCB",
+    "expected_tools": ["get_stock_technicals"],
+    "expected_keywords": ["VCB", "SMA20"],
+    "require_citation": false
+  },
+  {
+    "id": "sql_03",
+    "category": "sql_lookup",
+    "question": "Chỉ số kỹ thuật HPG hiện tại ra sao?",
+    "expected_tools": ["get_stock_technicals"],
+    "expected_keywords": ["HPG"],
+    "require_citation": false
+  },
+  {
+    "id": "sql_04",
+    "category": "sql_lookup",
+    "question": "Lọc các mã HOSE đang có RSI < 30 hoặc quá bán",
+    "expected_tools": ["screen_hose_signals"],
+    "expected_keywords": ["RSI"],
+    "require_citation": false
+  },
+  {
+    "id": "sql_05",
+    "category": "sql_lookup",
+    "question": "Mã nào có tín hiệu kỹ thuật nổi bật gần đây trên sàn HOSE?",
+    "expected_tools": ["screen_hose_signals"],
+    "expected_keywords": ["HOSE"],
+    "require_citation": false
+  },
+  {
+    "id": "sql_06",
+    "category": "sql_lookup",
+    "question": "Gần đây có cảnh báo lệnh cá mập hoặc đột biến khối lượng trong phiên không?",
+    "expected_tools": ["get_intraday_anomalies"],
+    "expected_keywords": ["Intraday"],
+    "require_citation": false
+  },
+  {
+    "id": "rag_01",
+    "category": "rag_qa",
+    "question": "Động lực tăng trưởng AI Factory của FPT trong báo cáo là gì?",
+    "expected_tools": ["search_financial_documents"],
+    "expected_keywords": ["NVIDIA", "AI Factory"],
+    "require_citation": true
+  },
+  {
+    "id": "rag_02",
+    "category": "rag_qa",
+    "question": "Những rủi ro chính của FPT theo báo cáo doanh nghiệp là gì?",
+    "expected_tools": ["search_financial_documents"],
+    "expected_keywords": ["tỷ giá", "CAPEX"],
+    "require_citation": true
+  },
+  {
+    "id": "rag_03",
+    "category": "rag_qa",
+    "question": "Chất lượng tài sản, tỷ lệ nợ xấu NPL và bao phủ nợ xấu của VCB như thế nào?",
+    "expected_tools": ["search_financial_documents"],
+    "expected_keywords": ["NPL", "LLR"],
+    "require_citation": true
+  },
+  {
+    "id": "rag_04",
+    "category": "rag_qa",
+    "question": "Động lực tăng trưởng của VCB về chi phí vốn CASA và FDI là gì?",
+    "expected_tools": ["search_financial_documents"],
+    "expected_keywords": ["CASA", "FDI"],
+    "require_citation": true
+  },
+  {
+    "id": "rag_05",
+    "category": "rag_qa",
+    "question": "Dự án Dung Quất 2 đóng góp sản lượng HRC như thế nào cho HPG?",
+    "expected_tools": ["search_financial_documents"],
+    "expected_keywords": ["Dung Quất 2", "HRC"],
+    "require_citation": true
+  },
+  {
+    "id": "rag_06",
+    "category": "rag_qa",
+    "question": "Rủi ro nguyên liệu và thép Trung Quốc ảnh hưởng tới HPG ra sao?",
+    "expected_tools": ["search_financial_documents"],
+    "expected_keywords": ["quặng sắt", "Trung Quốc"],
+    "require_citation": true
+  },
+  {
+    "id": "multi_01",
+    "category": "multi_tool",
+    "question": "Phân tích kỹ thuật mã FPT và động lực tăng trưởng AI Factory từ báo cáo",
+    "expected_tools": ["get_stock_technicals", "search_financial_documents"],
+    "expected_keywords": ["FPT", "AI Factory"],
+    "require_citation": true
+  },
+  {
+    "id": "multi_02",
+    "category": "multi_tool",
+    "question": "Đánh giá kỹ thuật VCB và rủi ro NIM trong báo cáo doanh nghiệp",
+    "expected_tools": ["get_stock_technicals", "search_financial_documents"],
+    "expected_keywords": ["VCB", "NIM"],
+    "require_citation": true
+  },
+  {
+    "id": "multi_03",
+    "category": "multi_tool",
+    "question": "Tóm tắt chỉ số kỹ thuật HPG kèm triển vọng dự án Dung Quất 2",
+    "expected_tools": ["get_stock_technicals", "search_financial_documents"],
+    "expected_keywords": ["HPG", "Dung Quất 2"],
+    "require_citation": true
+  }
+]
