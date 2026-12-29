@@ -91,7 +91,9 @@ class AgentEvaluator:
 
             answer_lower = resp.answer.lower()
             if case.expected_keywords:
-                hits = sum(1 for kw in case.expected_keywords if kw.lower() in answer_lower)
+                hits = sum(
+                    1 for kw in case.expected_keywords if kw.lower() in answer_lower
+                )
                 kw_score = hits / len(case.expected_keywords)
             else:
                 kw_score = 1.0
@@ -111,7 +113,9 @@ class AgentEvaluator:
             )
 
         n = max(len(results), 1)
-        citation_cases = [r for r, c in zip(results, cases, strict=True) if c.require_citation]
+        citation_cases = [
+            r for r, c in zip(results, cases, strict=True) if c.require_citation
+        ]
         cite_rate = (
             sum(1 for r in citation_cases if r.citation_ok) / len(citation_cases)
             if citation_cases
@@ -124,8 +128,12 @@ class AgentEvaluator:
             cat_rows = [r for r in results if r.category == cat]
             by_cat[cat] = {
                 "count": float(len(cat_rows)),
-                "tool_accuracy": round(sum(r.tool_accuracy for r in cat_rows) / len(cat_rows), 4),
-                "keyword_score": round(sum(r.keyword_score for r in cat_rows) / len(cat_rows), 4),
+                "tool_accuracy": round(
+                    sum(r.tool_accuracy for r in cat_rows) / len(cat_rows), 4
+                ),
+                "keyword_score": round(
+                    sum(r.keyword_score for r in cat_rows) / len(cat_rows), 4
+                ),
             }
 
         return EvalSummary(
@@ -208,7 +216,12 @@ class _InMemoryOfflineReader:
     def get_stock_technicals(self, symbol: str, days: int = 5) -> dict[str, Any]:
         sym = symbol.upper()
         row = self._SAMPLE_TECH.get(sym)
-        return {"symbol": sym, "count": 1 if row else 0, "latest": row, "history": [row] if row else []}
+        return {
+            "symbol": sym,
+            "count": 1 if row else 0,
+            "latest": row,
+            "history": [row] if row else [],
+        }
 
     def screen_hose_signals(self, **kwargs: Any) -> dict[str, Any]:
         matches = list(self._SAMPLE_TECH.values())
@@ -306,9 +319,13 @@ def build_offline_agent(docs_dir: Path = Path("data/sample_docs")) -> HOSEAgent:
 
 def main() -> None:
     """CLI entrypoint for running the AI evaluation benchmark."""
-    parser = argparse.ArgumentParser(description="Run HOSE AI Agent evaluation benchmark")
+    parser = argparse.ArgumentParser(
+        description="Run HOSE AI Agent evaluation benchmark"
+    )
     parser.add_argument("--dataset", type=Path, default=Path("evals/dataset.json"))
-    parser.add_argument("--offline", action="store_true", help="Run offline with sample docs")
+    parser.add_argument(
+        "--offline", action="store_true", help="Run offline with sample docs"
+    )
     parser.add_argument("--output-dir", type=Path, default=Path("evals/results"))
     args = parser.parse_args()
 

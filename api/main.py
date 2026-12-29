@@ -36,12 +36,10 @@ def _persist_chat_turn(
     response: ChatResponse,
 ) -> None:
     """Best-effort persistence of user/assistant turns into chat_history."""
-    stmt = text(
-        """
+    stmt = text("""
         INSERT INTO chat_history (session_id, role, content, tool_calls, citations, latency_ms)
         VALUES (:session_id, :role, :content, CAST(:tool_calls AS jsonb), CAST(:citations AS jsonb), :latency_ms)
-        """
-    )
+        """)
     try:
         with store.engine.begin() as conn:
             conn.execute(
@@ -60,7 +58,8 @@ def _persist_chat_turn(
                         "role": "assistant",
                         "content": response.answer,
                         "tool_calls": json.dumps(
-                            [t.model_dump() for t in response.tool_calls], ensure_ascii=False
+                            [t.model_dump() for t in response.tool_calls],
+                            ensure_ascii=False,
                         ),
                         "citations": json.dumps(response.citations, ensure_ascii=False),
                         "latency_ms": response.latency_ms,
@@ -215,10 +214,14 @@ def create_app(
     def delete_document(doc_id: str) -> dict[str, Any]:
         deleted = get_store().delete_document(doc_id)
         if deleted == 0:
-            raise HTTPException(status_code=404, detail=f"Không tìm thấy document '{doc_id}'")
+            raise HTTPException(
+                status_code=404, detail=f"Không tìm thấy document '{doc_id}'"
+            )
         return {"doc_id": doc_id, "deleted_chunks": deleted}
 
-    @app.get("/api/v1/stocks/{symbol}/ai-brief", response_model=StockAIBrief, tags=["agent"])
+    @app.get(
+        "/api/v1/stocks/{symbol}/ai-brief", response_model=StockAIBrief, tags=["agent"]
+    )
     def get_stock_ai_brief(symbol: str) -> StockAIBrief:
         return get_agent().generate_stock_brief(symbol=symbol)
 

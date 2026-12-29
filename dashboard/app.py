@@ -37,9 +37,9 @@ def _cached_symbols() -> list[str]:
 
 
 @st.cache_data(ttl=CACHE_TTL_SECONDS)
-def _cached_market_summary() -> (
-    tuple[str | None, list[dict[str, Any]], list[dict[str, Any]]]
-):
+def _cached_market_summary() -> tuple[
+    str | None, list[dict[str, Any]], list[dict[str, Any]]
+]:
     return load_market_summary(_get_db_engine())
 
 

@@ -66,7 +66,7 @@ class LocalHashEmbedder:
         for tok in tokens:
             if len(tok) >= 3:
                 for i in range(len(tok) - 2):
-                    features.append(f"c:{tok[i:i + 3]}")
+                    features.append(f"c:{tok[i : i + 3]}")
 
         for feat in features:
             digest = hashlib.blake2b(feat.encode("utf-8"), digest_size=8).digest()

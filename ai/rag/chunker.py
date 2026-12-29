@@ -37,7 +37,9 @@ def normalize_text(text: str) -> str:
     return text.strip()
 
 
-def make_doc_id(source: str, symbol: str | None = None, period: str | None = None) -> str:
+def make_doc_id(
+    source: str, symbol: str | None = None, period: str | None = None
+) -> str:
     """Create a deterministic document identifier for idempotent upserts."""
     key = f"{(symbol or 'GENERAL').upper()}::{period or 'NA'}::{source.strip()}"
     digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
@@ -67,7 +69,9 @@ class DocumentChunker:
         chunk_overlap: int | None = None,
     ) -> None:
         self.chunk_size = chunk_size or settings.rag_chunk_size
-        self.chunk_overlap = chunk_overlap if chunk_overlap is not None else settings.rag_chunk_overlap
+        self.chunk_overlap = (
+            chunk_overlap if chunk_overlap is not None else settings.rag_chunk_overlap
+        )
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError("chunk_overlap must be smaller than chunk_size")
 
@@ -101,7 +105,11 @@ class DocumentChunker:
             else:
                 if current:
                     chunks.append(current.strip())
-                overlap_tail = current[-self.chunk_overlap :].strip() if self.chunk_overlap > 0 else ""
+                overlap_tail = (
+                    current[-self.chunk_overlap :].strip()
+                    if self.chunk_overlap > 0
+                    else ""
+                )
                 current = f"{overlap_tail}\n\n{para}".strip() if overlap_tail else para
                 if len(current) > self.chunk_size:
                     current = para

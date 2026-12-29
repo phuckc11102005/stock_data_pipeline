@@ -8,7 +8,13 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-from ai.agent.graph import AgentResponse, HOSEAgent, StockAIBrief, ToolTrace, _compute_technical_bias
+from ai.agent.graph import (
+    AgentResponse,
+    HOSEAgent,
+    StockAIBrief,
+    ToolTrace,
+    _compute_technical_bias,
+)
 from ai.mcp_server import create_mcp_server
 from ai.rag.ingest import IngestionResult, RAGIngestionPipeline
 from ai.rag.vector_store import PgVectorStore
@@ -40,7 +46,9 @@ def test_sql_reader_queries_with_mock_engine() -> None:
     signals = reader.screen_hose_signals(strength="HIGH", limit=5)
     assert signals["mode"] == "recent_signals"
 
-    intraday = reader.get_intraday_anomalies(symbol="FPT", alert_type="WHALE_TRADE", limit=5)
+    intraday = reader.get_intraday_anomalies(
+        symbol="FPT", alert_type="WHALE_TRADE", limit=5
+    )
     assert intraday["count"] == 1
 
 
@@ -96,7 +104,9 @@ def test_fastapi_endpoints_with_injected_mocks() -> None:
     mock_agent = MagicMock(spec=HOSEAgent)
     mock_agent.ask.return_value = AgentResponse(
         answer="FPT có RSI 58.4 và động lực AI Factory [FPT | FPT_2025_Summary.md, chunk 0].",
-        tool_calls=[ToolTrace(name="get_stock_technicals", args={"symbol": "FPT"}, summary="1")],
+        tool_calls=[
+            ToolTrace(name="get_stock_technicals", args={"symbol": "FPT"}, summary="1")
+        ],
         citations=["[FPT | FPT_2025_Summary.md, chunk 0]"],
         latency_ms=42.5,
         provider="fallback",
@@ -130,7 +140,9 @@ def test_fastapi_endpoints_with_injected_mocks() -> None:
     ]
     mock_store.delete_document.return_value = 3
 
-    app = create_app(agent=mock_agent, ingestion=mock_ingestion, vector_store=mock_store)
+    app = create_app(
+        agent=mock_agent, ingestion=mock_ingestion, vector_store=mock_store
+    )
     client = TestClient(app)
 
     assert client.get("/health").status_code == 200

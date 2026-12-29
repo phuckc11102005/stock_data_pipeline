@@ -59,7 +59,9 @@ class RAGIngestionPipeline:
             period=period,
         )
         if not chunks:
-            return IngestionResult(doc_id="", source=source, symbol=symbol, chunks_indexed=0)
+            return IngestionResult(
+                doc_id="", source=source, symbol=symbol, chunks_indexed=0
+            )
 
         embeddings = self.embedder.embed_texts([c.content for c in chunks])
         count = self.store.upsert_chunks(chunks, embeddings)
@@ -88,7 +90,9 @@ class RAGIngestionPipeline:
             period=period,
         )
         if not chunks:
-            return IngestionResult(doc_id="", source=source, symbol=symbol, chunks_indexed=0)
+            return IngestionResult(
+                doc_id="", source=source, symbol=symbol, chunks_indexed=0
+            )
 
         embeddings = self.embedder.embed_texts([c.content for c in chunks])
         count = self.store.upsert_chunks(chunks, embeddings)
@@ -139,7 +143,9 @@ class RAGIngestionPipeline:
 
 def main() -> None:
     """CLI entrypoint for ingesting local financial documents into pgvector."""
-    parser = argparse.ArgumentParser(description="Ingest financial documents into pgvector")
+    parser = argparse.ArgumentParser(
+        description="Ingest financial documents into pgvector"
+    )
     parser.add_argument(
         "--dir",
         type=Path,

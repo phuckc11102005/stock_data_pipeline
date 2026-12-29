@@ -61,7 +61,10 @@ def render_ai_research_tab(selected_symbol: str) -> None:
         st.session_state["ai_messages"] = []
 
     # Upload financial document expander
-    with st.expander("📄 Nạp tài liệu doanh nghiệp vào pgvector (PDF / Markdown / TXT)", expanded=False):
+    with st.expander(
+        "📄 Nạp tài liệu doanh nghiệp vào pgvector (PDF / Markdown / TXT)",
+        expanded=False,
+    ):
         up_col1, up_col2 = st.columns(2)
         with up_col1:
             doc_symbol = st.text_input("Mã cổ phiếu (tuỳ chọn)", value=selected_symbol)
@@ -80,7 +83,9 @@ def render_ai_research_tab(selected_symbol: str) -> None:
                     f"Đã index **{res['source']}** ({res['chunks_indexed']} chunks, doc_id=`{res['doc_id']}`)."
                 )
             except Exception as exc:
-                st.error(f"Không thể nạp tài liệu qua FastAPI ({settings.ai_api_url}): {exc}")
+                st.error(
+                    f"Không thể nạp tài liệu qua FastAPI ({settings.ai_api_url}): {exc}"
+                )
 
     # Quick sample prompts
     st.markdown("**Gợi ý câu hỏi nhanh:**")
@@ -108,14 +113,21 @@ def render_ai_research_tab(selected_symbol: str) -> None:
                 if meta_parts:
                     st.caption(" | ".join(meta_parts))
                 if msg.get("tool_calls"):
-                    with st.expander(f"🛠️ Tools đã gọi ({len(msg['tool_calls'])})", expanded=False):
+                    with st.expander(
+                        f"🛠️ Tools đã gọi ({len(msg['tool_calls'])})", expanded=False
+                    ):
                         st.json(msg["tool_calls"])
                 if msg.get("citations"):
-                    with st.expander(f"📚 Nguồn trích dẫn RAG ({len(msg['citations'])})", expanded=False):
+                    with st.expander(
+                        f"📚 Nguồn trích dẫn RAG ({len(msg['citations'])})",
+                        expanded=False,
+                    ):
                         for cite in msg["citations"]:
                             st.markdown(f"- `{cite}`")
 
-    user_input = st.chat_input("Đặt câu hỏi về cổ phiếu HOSE, RSI/MACD, lệnh cá mập hoặc báo cáo tài chính...")
+    user_input = st.chat_input(
+        "Đặt câu hỏi về cổ phiếu HOSE, RSI/MACD, lệnh cá mập hoặc báo cáo tài chính..."
+    )
     active_question = triggered_prompt or user_input
     if not active_question:
         return

@@ -34,8 +34,7 @@ class HOSEDatabaseReader:
         clean_symbol = symbol.strip().upper()
         safe_days = max(1, min(int(days), 60))
 
-        sql = text(
-            """
+        sql = text("""
             SELECT
                 timestamp, symbol, open, high, low, close, prev_close, pct_change,
                 volume, sma20, sma50, sma200, rsi14, macd, macd_signal, macd_hist,
@@ -44,10 +43,13 @@ class HOSEDatabaseReader:
             WHERE UPPER(symbol) = :symbol
             ORDER BY timestamp DESC
             LIMIT :limit
-            """
-        )
+            """)
         with self.engine.connect() as conn:
-            rows = conn.execute(sql, {"symbol": clean_symbol, "limit": safe_days}).mappings().all()
+            rows = (
+                conn.execute(sql, {"symbol": clean_symbol, "limit": safe_days})
+                .mappings()
+                .all()
+            )
 
         records = [_serialize_row(r) for r in rows]
         return {
@@ -85,8 +87,7 @@ class HOSEDatabaseReader:
                 params["min_volume_ratio"] = float(min_volume_ratio)
 
             where_sql = " AND ".join(clauses)
-            sql = text(
-                f"""
+            sql = text(f"""
                 WITH latest AS (
                     SELECT DISTINCT ON (symbol)
                         symbol, timestamp, close, pct_change, rsi14, macd,
@@ -99,8 +100,7 @@ class HOSEDatabaseReader:
                 WHERE {where_sql}
                 ORDER BY rsi14 ASC NULLS LAST
                 LIMIT :limit
-                """
-            )
+                """)
             with self.engine.connect() as conn:
                 rows = conn.execute(sql, params).mappings().all()
             return {
@@ -120,16 +120,14 @@ class HOSEDatabaseReader:
             params["strength"] = strength.strip()
 
         where_sql = " AND ".join(clauses)
-        sql = text(
-            f"""
+        sql = text(f"""
             SELECT timestamp, symbol, signal_type, signal_strength,
                    close_price, pct_change, description
             FROM stock_signals
             WHERE {where_sql}
             ORDER BY timestamp DESC
             LIMIT :limit
-            """
-        )
+            """)
         with self.engine.connect() as conn:
             rows = conn.execute(sql, params).mappings().all()
         return {
@@ -157,16 +155,14 @@ class HOSEDatabaseReader:
             params["alert_type"] = alert_type.strip()
 
         where_sql = " AND ".join(clauses)
-        sql = text(
-            f"""
+        sql = text(f"""
             SELECT detected_at, symbol, alert_type, price, pct_change,
                    volume, trade_value_vnd, severity, message
             FROM intraday_alerts
             WHERE {where_sql}
             ORDER BY detected_at DESC
             LIMIT :limit
-            """
-        )
+            """)
         with self.engine.connect() as conn:
             rows = conn.execute(sql, params).mappings().all()
         return {

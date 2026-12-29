@@ -10,7 +10,12 @@ import pytest
 from ai.embeddings import EmbeddingClient, LocalHashEmbedder
 from ai.rag.chunker import DocumentChunk, DocumentChunker, make_doc_id, normalize_text
 from ai.rag.ingest import RAGIngestionPipeline
-from ai.rag.vector_store import PgVectorStore, RetrievedChunk, _keyword_overlap_score, _vector_literal
+from ai.rag.vector_store import (
+    PgVectorStore,
+    RetrievedChunk,
+    _keyword_overlap_score,
+    _vector_literal,
+)
 
 
 @pytest.mark.unit
@@ -29,7 +34,9 @@ def test_local_hash_embedder_is_deterministic_and_normalized() -> None:
 
 
 @pytest.mark.unit
-def test_embedding_client_falls_back_when_no_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_embedding_client_falls_back_when_no_api_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr("ai.embeddings.settings.gemini_api_key", "")
     client = EmbeddingClient(provider="gemini", dim=768)
     assert not client.is_remote
@@ -100,7 +107,9 @@ def test_pgvector_store_upsert_and_hybrid_search_with_mock_engine() -> None:
             "vector_score": 0.88,
         }
     ]
-    results = store.hybrid_search("AI Factory NVIDIA", [0.1, 0.2, 0.3], symbol="FPT", top_k=3)
+    results = store.hybrid_search(
+        "AI Factory NVIDIA", [0.1, 0.2, 0.3], symbol="FPT", top_k=3
+    )
     assert len(results) == 1
     assert isinstance(results[0], RetrievedChunk)
     assert results[0].format_citation() == "[FPT | FPT_2025_Summary.md, trang 2]"

@@ -24,7 +24,9 @@ def build_chat_model(
 
     if chosen == "gemini":
         if not settings.gemini_api_key:
-            logger.info("llm_skipped", provider="gemini", reason="missing_gemini_api_key")
+            logger.info(
+                "llm_skipped", provider="gemini", reason="missing_gemini_api_key"
+            )
             return None
         from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -36,7 +38,9 @@ def build_chat_model(
 
     if chosen == "openai":
         if not settings.openai_api_key:
-            logger.info("llm_skipped", provider="openai", reason="missing_openai_api_key")
+            logger.info(
+                "llm_skipped", provider="openai", reason="missing_openai_api_key"
+            )
             return None
         from langchain_openai import ChatOpenAI
 

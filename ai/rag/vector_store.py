@@ -101,8 +101,7 @@ class PgVectorStore:
         if not chunks:
             return 0
 
-        stmt = text(
-            """
+        stmt = text("""
             INSERT INTO document_chunks (
                 doc_id, symbol, title, source, period,
                 chunk_index, content, metadata, embedding
@@ -120,8 +119,7 @@ class PgVectorStore:
                 metadata = EXCLUDED.metadata,
                 embedding = EXCLUDED.embedding,
                 created_at = NOW()
-            """
-        )
+            """)
 
         payload = [
             {
@@ -156,8 +154,7 @@ class PgVectorStore:
         """Run pgvector cosine similarity search with optional symbol filter and keyword reranking."""
         candidate_limit = max(top_k * 3, 15)
         where_clause = "WHERE UPPER(symbol) = UPPER(:symbol)" if symbol else ""
-        sql = text(
-            f"""
+        sql = text(f"""
             SELECT
                 doc_id,
                 symbol,
@@ -172,8 +169,7 @@ class PgVectorStore:
             {where_clause}
             ORDER BY embedding <=> CAST(:qvec AS vector) ASC
             LIMIT :candidate_limit
-            """
-        )
+            """)
         params: dict[str, Any] = {
             "qvec": _vector_literal(query_embedding),
             "candidate_limit": candidate_limit,
@@ -191,7 +187,9 @@ class PgVectorStore:
             kw_score = _keyword_overlap_score(query, str(row["content"]))
             combined = vector_weight * vec_score + kw_weight * kw_score
             raw_meta = row["metadata"]
-            meta = raw_meta if isinstance(raw_meta, dict) else json.loads(raw_meta or "{}")
+            meta = (
+                raw_meta if isinstance(raw_meta, dict) else json.loads(raw_meta or "{}")
+            )
             results.append(
                 RetrievedChunk(
                     doc_id=str(row["doc_id"]),
@@ -213,8 +211,7 @@ class PgVectorStore:
 
     def list_documents(self) -> list[dict[str, Any]]:
         """List all indexed documents with chunk counts."""
-        sql = text(
-            """
+        sql = text("""
             SELECT
                 doc_id,
                 symbol,
@@ -226,8 +223,7 @@ class PgVectorStore:
             FROM document_chunks
             GROUP BY doc_id, symbol, title, source, period
             ORDER BY MAX(created_at) DESC
-            """
-        )
+            """)
         with self.engine.connect() as conn:
             rows = conn.execute(sql).mappings().all()
         return [

@@ -72,7 +72,7 @@ exclude = '''
 [tool.isort]
 profile = "black"
 line_length = 88
-known_first_party = ["ingestion", "processing", "alerting", "config", "dashboard", "realtime"]
+known_first_party = ["ingestion", "processing", "alerting", "config", "dashboard", "realtime", "ai", "api", "evals"]
 
 # ─── mypy ────────────────────────────────────────────────────
 [tool.mypy]

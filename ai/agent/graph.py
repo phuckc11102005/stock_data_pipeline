@@ -9,7 +9,13 @@ from dataclasses import dataclass, field
 from typing import Annotated, Any, TypedDict
 
 import structlog
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import (
+    AIMessage,
+    BaseMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+)
 from langchain_core.tools import StructuredTool
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
@@ -39,10 +45,46 @@ _SYMBOL_RE = re.compile(r"\b(VNINDEX|VN30|[A-Z]{3})\b")
 _RSI_LT_RE = re.compile(r"rsi\s*(?:<|<=|dưới|nhỏ hơn)\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
 _RSI_GT_RE = re.compile(r"rsi\s*(?:>|>=|trên|lớn hơn)\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
 _COMMON_NON_TICKERS = {
-    "RSI", "EMA", "SMA", "RAG", "LLM", "MCP", "SQL", "API", "PDF", "HOSE",
-    "VND", "USD", "JPY", "FDI", "NIM", "CAR", "NPL", "LLR", "HRC", "GPU",
-    "CHO", "SAO", "MUA", "BAN", "NAY", "THE", "AND", "FOR", "TOP", "ALL",
-    "MAX", "MIN", "NOT", "HOW", "WHY", "CAN", "NEW", "OLD", "LOW", "ROI",
+    "RSI",
+    "EMA",
+    "SMA",
+    "RAG",
+    "LLM",
+    "MCP",
+    "SQL",
+    "API",
+    "PDF",
+    "HOSE",
+    "VND",
+    "USD",
+    "JPY",
+    "FDI",
+    "NIM",
+    "CAR",
+    "NPL",
+    "LLR",
+    "HRC",
+    "GPU",
+    "CHO",
+    "SAO",
+    "MUA",
+    "BAN",
+    "NAY",
+    "THE",
+    "AND",
+    "FOR",
+    "TOP",
+    "ALL",
+    "MAX",
+    "MIN",
+    "NOT",
+    "HOW",
+    "WHY",
+    "CAN",
+    "NEW",
+    "OLD",
+    "LOW",
+    "ROI",
 }
 
 
@@ -93,7 +135,18 @@ def _extract_symbol_hint(question: str) -> str | None:
 
         known = set(load_symbols_config().all_symbols)
     except Exception:
-        known = {"VNINDEX", "VN30", "FPT", "VCB", "HPG", "VIC", "VHM", "MWG", "TCB", "MBB"}
+        known = {
+            "VNINDEX",
+            "VN30",
+            "FPT",
+            "VCB",
+            "HPG",
+            "VIC",
+            "VHM",
+            "MWG",
+            "TCB",
+            "MBB",
+        }
 
     # Pass 1: Match known HOSE symbols case-insensitively
     for token in re.findall(r"\b[A-Za-z0-9]{3,7}\b", question):
@@ -117,7 +170,11 @@ def _extract_text_content(content: Any) -> str:
         for item in content:
             if isinstance(item, str):
                 parts.append(item)
-            elif isinstance(item, dict) and item.get("type") == "text" and item.get("text"):
+            elif (
+                isinstance(item, dict)
+                and item.get("type") == "text"
+                and item.get("text")
+            ):
                 parts.append(str(item["text"]))
         return "\n".join(parts).strip()
     return str(content or "")
@@ -264,7 +321,11 @@ class HOSEAgent:
                         logger.warning("agent_tool_error", tool=name, error=str(exc))
                         content = json.dumps({"error": str(exc)}, ensure_ascii=False)
                 tool_messages.append(
-                    ToolMessage(content=content, tool_call_id=str(call.get("id", name)), name=name)
+                    ToolMessage(
+                        content=content,
+                        tool_call_id=str(call.get("id", name)),
+                        name=name,
+                    )
                 )
             return {"messages": tool_messages}
 
@@ -279,7 +340,9 @@ class HOSEAgent:
         builder.add_node("agent", agent_node)
         builder.add_node("tools", tool_node)
         builder.add_edge(START, "agent")
-        builder.add_conditional_edges("agent", should_continue, {"tools": "tools", END: END})
+        builder.add_conditional_edges(
+            "agent", should_continue, {"tools": "tools", END: END}
+        )
         builder.add_edge("tools", "agent")
         return builder.compile()
 
@@ -337,7 +400,9 @@ class HOSEAgent:
                 except json.JSONDecodeError:
                     pass
 
-        final_answer = _extract_text_content(out_messages[-1].content) if out_messages else ""
+        final_answer = (
+            _extract_text_content(out_messages[-1].content) if out_messages else ""
+        )
         return AgentResponse(
             answer=final_answer,
             tool_calls=traces,
@@ -355,20 +420,62 @@ class HOSEAgent:
         sections: list[str] = []
 
         wants_intraday = any(
-            kw in q_lower for kw in ("cá mập", "whale", "intraday", "trong phiên", "đột biến khối lượng", "trần", "sàn")
+            kw in q_lower
+            for kw in (
+                "cá mập",
+                "whale",
+                "intraday",
+                "trong phiên",
+                "đột biến khối lượng",
+                "trần",
+                "sàn",
+            )
         )
         wants_screen = any(
-            kw in q_lower for kw in ("lọc", "mã nào", "tín hiệu", "quá bán", "quá mua", "rsi <", "rsi >", "signal")
+            kw in q_lower
+            for kw in (
+                "lọc",
+                "mã nào",
+                "tín hiệu",
+                "quá bán",
+                "quá mua",
+                "rsi <",
+                "rsi >",
+                "signal",
+            )
         )
         wants_rag = any(
             kw in q_lower
             for kw in (
-                "báo cáo", "doanh thu", "lợi nhuận", "rủi ro", "động lực", "triển vọng",
-                "cơ bản", "nợ xấu", "ai factory", "dung quất", "catalyst", "hrc", "nim", "casa",
+                "báo cáo",
+                "doanh thu",
+                "lợi nhuận",
+                "rủi ro",
+                "động lực",
+                "triển vọng",
+                "cơ bản",
+                "nợ xấu",
+                "ai factory",
+                "dung quất",
+                "catalyst",
+                "hrc",
+                "nim",
+                "casa",
             )
         )
         wants_tech = bool(symbol) and any(
-            kw in q_lower for kw in ("kỹ thuật", "giá", "rsi", "macd", "sma", "bollinger", "chỉ số", "phân tích", "tóm tắt")
+            kw in q_lower
+            for kw in (
+                "kỹ thuật",
+                "giá",
+                "rsi",
+                "macd",
+                "sma",
+                "bollinger",
+                "chỉ số",
+                "phân tích",
+                "tóm tắt",
+            )
         )
 
         # Default routing if intent is general
@@ -383,35 +490,61 @@ class HOSEAgent:
             args = {"symbol": symbol, "limit": 5}
             try:
                 data = self.db_reader.get_intraday_anomalies(symbol=symbol, limit=5)
-                traces.append(ToolTrace("get_intraday_anomalies", args, f"{data['count']} anomalies"))
+                traces.append(
+                    ToolTrace(
+                        "get_intraday_anomalies", args, f"{data['count']} anomalies"
+                    )
+                )
                 if data["anomalies"]:
                     lines = [
                         f"- **{a['symbol']}** ({a['alert_type']} | {a['severity']}): {a.get('message') or a.get('price')}"
                         for a in data["anomalies"][:5]
                     ]
-                    sections.append("**Cảnh báo Intraday HOSE gần đây:**\n" + "\n".join(lines))
+                    sections.append(
+                        "**Cảnh báo Intraday HOSE gần đây:**\n" + "\n".join(lines)
+                    )
                 else:
-                    sections.append("Hiện chưa có cảnh báo intraday bất thường nào phù hợp trong cơ sở dữ liệu.")
+                    sections.append(
+                        "Hiện chưa có cảnh báo intraday bất thường nào phù hợp trong cơ sở dữ liệu."
+                    )
             except Exception as exc:
-                traces.append(ToolTrace("get_intraday_anomalies", args, f"error: {exc}"))
+                traces.append(
+                    ToolTrace("get_intraday_anomalies", args, f"error: {exc}")
+                )
 
         if wants_screen:
             rsi_lt = _RSI_LT_RE.search(question)
             rsi_gt = _RSI_GT_RE.search(question)
-            max_rsi = float(rsi_lt.group(1)) if rsi_lt else (30.0 if "quá bán" in q_lower else None)
-            min_rsi = float(rsi_gt.group(1)) if rsi_gt else (70.0 if "quá mua" in q_lower else None)
+            max_rsi = (
+                float(rsi_lt.group(1))
+                if rsi_lt
+                else (30.0 if "quá bán" in q_lower else None)
+            )
+            min_rsi = (
+                float(rsi_gt.group(1))
+                if rsi_gt
+                else (70.0 if "quá mua" in q_lower else None)
+            )
             args = {"max_rsi": max_rsi, "min_rsi": min_rsi, "limit": 10}
             try:
-                data = self.db_reader.screen_hose_signals(max_rsi=max_rsi, min_rsi=min_rsi, limit=10)
-                traces.append(ToolTrace("screen_hose_signals", args, f"{data['count']} matches"))
+                data = self.db_reader.screen_hose_signals(
+                    max_rsi=max_rsi, min_rsi=min_rsi, limit=10
+                )
+                traces.append(
+                    ToolTrace("screen_hose_signals", args, f"{data['count']} matches")
+                )
                 if data["matches"]:
                     lines = [
                         f"- **{m['symbol']}**: close={m.get('close', m.get('close_price'))}, RSI14={m.get('rsi14', 'N/A')}, signal={m.get('signal_type', 'TA')}"
                         for m in data["matches"][:5]
                     ]
-                    sections.append("**Kết quả lọc tín hiệu HOSE:**\n" + "\n".join(lines))
+                    sections.append(
+                        "**Kết quả lọc tín hiệu HOSE:**\n" + "\n".join(lines)
+                    )
                 else:
-                    sections.append("Không tìm thấy mã HOSE nào thoả điều kiện lọc hiện tại.")
+                    sections.append(
+                        "Không tìm thấy mã HOSE nào thoả điều kiện lọc hiện tại."
+                    )
             except Exception as exc:
                 traces.append(ToolTrace("screen_hose_signals", args, f"error: {exc}"))
 
@@ -419,7 +552,9 @@ class HOSEAgent:
             args = {"symbol": symbol, "days": 5}
             try:
                 data = self.db_reader.get_stock_technicals(symbol=symbol, days=5)
-                traces.append(ToolTrace("get_stock_technicals", args, f"{data['count']} sessions"))
+                traces.append(
+                    ToolTrace("get_stock_technicals", args, f"{data['count']} sessions")
+                )
                 latest = data.get("latest")
                 if latest:
                     bias = _compute_technical_bias(latest)
@@ -430,28 +565,47 @@ class HOSEAgent:
                         f"- SMA20: `{latest.get('sma20')}` | SMA50: `{latest.get('sma50')}` | Vol Ratio: `{latest.get('volume_ratio')}`"
                     )
                 else:
-                    sections.append(f"Chưa có dữ liệu chỉ số kỹ thuật cho mã **{symbol}** trong PostgreSQL.")
+                    sections.append(
+                        f"Chưa có dữ liệu chỉ số kỹ thuật cho mã **{symbol}** trong PostgreSQL."
+                    )
             except Exception as exc:
                 traces.append(ToolTrace("get_stock_technicals", args, f"error: {exc}"))
 
         if wants_rag:
             args = {"query": question, "symbol": symbol, "top_k": 3}
             try:
-                data = self.retriever.search_financial_documents(query=question, symbol=symbol, top_k=3)
-                traces.append(ToolTrace("search_financial_documents", args, f"{data['count']} passages"))
+                data = self.retriever.search_financial_documents(
+                    query=question, symbol=symbol, top_k=3
+                )
+                traces.append(
+                    ToolTrace(
+                        "search_financial_documents", args, f"{data['count']} passages"
+                    )
+                )
                 citations.extend(data.get("citations", []))
                 if data["passages"]:
                     lines = [
                         f"- {p['content'][:650].strip()} {p['citation']}"
                         for p in data["passages"]
                     ]
-                    sections.append("**Thông tin từ tài liệu doanh nghiệp (RAG):**\n" + "\n".join(lines))
+                    sections.append(
+                        "**Thông tin từ tài liệu doanh nghiệp (RAG):**\n"
+                        + "\n".join(lines)
+                    )
                 else:
-                    sections.append("Chưa tìm thấy đoạn tài liệu liên quan trong kho pgvector.")
+                    sections.append(
+                        "Chưa tìm thấy đoạn tài liệu liên quan trong kho pgvector."
+                    )
             except Exception as exc:
-                traces.append(ToolTrace("search_financial_documents", args, f"error: {exc}"))
+                traces.append(
+                    ToolTrace("search_financial_documents", args, f"error: {exc}")
+                )
 
-        body = "\n\n".join(sections) if sections else "Không có dữ liệu phù hợp để trả lời câu hỏi này."
+        body = (
+            "\n\n".join(sections)
+            if sections
+            else "Không có dữ liệu phù hợp để trả lời câu hỏi này."
+        )
         footer = "\n\n*Lưu ý: Thông tin tổng hợp tự động phục vụ nghiên cứu, không phải khuyến nghị đầu tư.*"
         return AgentResponse(
             answer=body + footer,
