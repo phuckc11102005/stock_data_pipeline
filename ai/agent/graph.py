@@ -299,6 +299,8 @@ class HOSEAgent:
         ]
 
     def _compile_graph(self) -> Any:
+        if self.llm is None:
+            raise RuntimeError("LLM is not configured for graph compilation.")
         llm_with_tools = self.llm.bind_tools(self._tools)
 
         def agent_node(state: AgentState) -> dict[str, Any]:
@@ -525,13 +527,19 @@ class HOSEAgent:
                 if rsi_gt
                 else (70.0 if "quá mua" in q_lower else None)
             )
-            args = {"max_rsi": max_rsi, "min_rsi": min_rsi, "limit": 10}
+            screen_args: dict[str, Any] = {
+                "max_rsi": max_rsi,
+                "min_rsi": min_rsi,
+                "limit": 10,
+            }
             try:
                 data = self.db_reader.screen_hose_signals(
                     max_rsi=max_rsi, min_rsi=min_rsi, limit=10
                 )
                 traces.append(
-                    ToolTrace("screen_hose_signals", args, f"{data['count']} matches")
+                    ToolTrace(
+                        "screen_hose_signals", screen_args, f"{data['count']} matches"
+                    )
                 )
                 if data["matches"]:
                     lines = [
@@ -546,7 +554,9 @@ class HOSEAgent:
                         "Không tìm thấy mã HOSE nào thoả điều kiện lọc hiện tại."
                     )
             except Exception as exc:
-                traces.append(ToolTrace("screen_hose_signals", args, f"error: {exc}"))
+                traces.append(
+                    ToolTrace("screen_hose_signals", screen_args, f"error: {exc}")
+                )
 
         if wants_tech and symbol:
             args = {"symbol": symbol, "days": 5}
